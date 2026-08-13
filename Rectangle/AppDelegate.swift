@@ -8,7 +8,7 @@ import os.log
 @NSApplicationMain
 class AppDelegate: NSObject, NSApplicationDelegate {
 
-    static let launcherAppId = "com.knollsoft.RectangleLauncher"
+    static let launcherAppId = "\(Bundle.main.bundleIdentifier ?? "com.knollsoft.Rectangle")Launcher"
 
     private let accessibilityAuthorization = AccessibilityAuthorization()
     private let statusItem = RectangleStatusItem.instance
@@ -293,6 +293,15 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func checkLaunchOnLogin() {
+        // Side-by-side prototypes must never silently add themselves as login items.
+        if Bundle.main.bundleIdentifier != "com.knollsoft.Rectangle" {
+            Defaults.launchOnLogin.enabled = false
+            if #available(macOS 13.0, *), LaunchOnLogin.isEnabled {
+                LaunchOnLogin.isEnabled = false
+            }
+            return
+        }
+
         if #available(macOS 13.0, *) {
             if Defaults.launchOnLogin.enabled, !LaunchOnLogin.isEnabled {
                 LaunchOnLogin.isEnabled = true

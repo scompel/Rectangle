@@ -10,7 +10,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
             terminate()
             return
         }
-        let mainAppIdentifier = "com.knollsoft.Rectangle"
+        let launcherIdentifier = Bundle.main.bundleIdentifier ?? "com.knollsoft.RectangleLauncher"
+        let mainAppIdentifier = launcherIdentifier.hasSuffix("Launcher")
+            ? String(launcherIdentifier.dropLast("Launcher".count))
+            : "com.knollsoft.Rectangle"
         let running = NSWorkspace.shared.runningApplications
         let isRunning = !running.filter({$0.bundleIdentifier == mainAppIdentifier}).isEmpty
         
@@ -39,4 +42,3 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
 }
-

@@ -29,7 +29,7 @@ extension Defaults {
             codableDefaults[exportableDefault.key] = exportableDefault.toCodable()
         }
                 
-        let config = Config(bundleId: "com.knollsoft.Rectangle",
+        let config = Config(bundleId: Bundle.main.bundleIdentifier ?? "com.knollsoft.Rectangle",
                             version: version,
                             shortcuts: shortcuts,
                             defaults: codableDefaults)
@@ -97,7 +97,7 @@ extension Defaults {
     
     static func loadFromSupportDir() {
         if let rectangleSupportURL = getSupportDir()?
-            .appendingPathComponent("Rectangle", isDirectory: true) {
+            .appendingPathComponent(supportDirectoryName, isDirectory: true) {
             
             let configURL = rectangleSupportURL.appendingPathComponent("RectangleConfig.json")
                         
@@ -163,6 +163,10 @@ extension Defaults {
     private static func getSupportDir() -> URL? {
         let paths = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)
         return paths.isEmpty ? nil : paths[0]
+    }
+
+    private static var supportDirectoryName: String {
+        Bundle.main.bundleIdentifier == "com.knollsoft.Rectangle" ? "Rectangle" : "Rectangle Visual Lab"
     }
     
     private static func timestamp() -> String {

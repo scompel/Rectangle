@@ -13,6 +13,77 @@ class RectangleTests: XCTestCase {
     }
 }
 
+class SnapAreaPickerMappingTests: XCTestCase {
+
+    func testSingleCellGridMappings() {
+        assertAction(.leftHalf, columns: 2, rows: 1, startColumn: 0, startRow: 0)
+        assertAction(.bottomRight, columns: 2, rows: 2, startColumn: 1, startRow: 1)
+        assertAction(.topCenterSixth, columns: 3, rows: 2, startColumn: 1, startRow: 0)
+        assertAction(.bottomCenterRightEighth, columns: 4, rows: 2, startColumn: 2, startRow: 1)
+        assertAction(.middleCenterLeftTwelfth, columns: 4, rows: 3, startColumn: 1, startRow: 1)
+        assertAction(.lowerMiddleCenterRightSixteenth, columns: 4, rows: 4, startColumn: 2, startRow: 2)
+    }
+
+    func testDraggedSpanMappings() {
+        assertAction(.firstTwoThirds, columns: 3, rows: 1, startColumn: 0, startRow: 0, endColumn: 1, endRow: 0)
+        assertAction(.centerHalf, columns: 4, rows: 1, startColumn: 1, startRow: 0, endColumn: 2, endRow: 0)
+        assertAction(.lastThreeFourths, columns: 4, rows: 1, startColumn: 1, startRow: 0, endColumn: 3, endRow: 0)
+        assertAction(.maximize, columns: 2, rows: 2, startColumn: 0, startRow: 0, endColumn: 1, endRow: 1)
+    }
+
+    func testUnsupportedShapeIsRejected() {
+        let layout = SnapGridLayout(columns: 4, rows: 2)
+        let selection = SnapGridSelection(startColumn: 0, startRow: 0, endColumn: 1, endRow: 0)
+        XCTAssertNil(SnapAreaPickerView.action(for: layout, selection: selection, orientation: .landscape))
+    }
+
+    func testEveryGridActionCanBeRestoredToAPreset() {
+        let actions: [WindowAction] = [
+            .leftHalf, .rightHalf, .topHalf, .bottomHalf, .centerHalf,
+            .topLeft, .topRight, .bottomLeft, .bottomRight,
+            .firstThird, .centerThird, .lastThird, .firstTwoThirds, .lastTwoThirds,
+            .topVerticalThird, .middleVerticalThird, .bottomVerticalThird,
+            .topVerticalTwoThirds, .bottomVerticalTwoThirds,
+            .firstFourth, .secondFourth, .thirdFourth, .lastFourth,
+            .firstThreeFourths, .lastThreeFourths,
+            .topLeftSixth, .topCenterSixth, .topRightSixth,
+            .bottomLeftSixth, .bottomCenterSixth, .bottomRightSixth,
+            .topLeftEighth, .topCenterLeftEighth, .topCenterRightEighth, .topRightEighth,
+            .bottomLeftEighth, .bottomCenterLeftEighth, .bottomCenterRightEighth, .bottomRightEighth,
+            .topLeftTwelfth, .middleCenterRightTwelfth, .bottomRightTwelfth,
+            .topLeftSixteenth, .upperMiddleCenterRightSixteenth, .bottomRightSixteenth
+        ]
+
+        for action in actions {
+            XCTAssertNotNil(SnapAreaPickerView.preset(for: action, orientation: .landscape), "Missing preset for \(action)")
+        }
+    }
+
+    private func assertAction(_ expected: WindowAction,
+                              columns: Int,
+                              rows: Int,
+                              startColumn: Int,
+                              startRow: Int,
+                              endColumn: Int? = nil,
+                              endRow: Int? = nil,
+                              file: StaticString = #filePath,
+                              line: UInt = #line) {
+        let layout = SnapGridLayout(columns: columns, rows: rows)
+        let selection = SnapGridSelection(
+            startColumn: startColumn,
+            startRow: startRow,
+            endColumn: endColumn ?? startColumn,
+            endRow: endRow ?? startRow
+        )
+        XCTAssertEqual(
+            SnapAreaPickerView.action(for: layout, selection: selection, orientation: .landscape),
+            expected,
+            file: file,
+            line: line
+        )
+    }
+}
+
 class PositionCyclesTests: XCTestCase {
 
     func testSixthsReturnTrue() {
